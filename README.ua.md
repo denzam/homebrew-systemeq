@@ -7,9 +7,8 @@
 ## Встановлення
 
 ```bash
-brew tap denzam/systemeq
 brew trust denzam/systemeq
-brew install --cask systemeq
+brew install --cask denzam/systemeq/systemeq
 ```
 
 Починаючи з Homebrew 6.0, сторонні тапи треба явно позначити довіреними —
@@ -17,10 +16,10 @@ brew install --cask systemeq
 tap`. Власник тапу зробити це за вас не може, тому команда виконується один раз
 на кожному Mac. На Homebrew 5 і старіших такої команди немає — пропустіть її.
 
-Cask автоматично знімає quarantine-атрибут macOS під час встановлення, тож
-застосунок запускається без жодного попередження Gatekeeper (SystemEQ
-ad-hoc підписаний, не нотаризований через Apple Developer ID — пояснення в
-[основному README](https://github.com/denzam/SystemEQ-for-Mac/blob/main/README.ua.md#встановлення)).
+Починаючи з v1.4.6, офіційні релізи містять застосунок із підписом Developer ID
+та нотаризацією Apple; DMG також підписаний і нотаризований. Відкривайте застосунок
+звичайним способом, без ручного зняття quarantine. Релізи до v1.4.4 включно мають
+ad-hoc підпис; для них дотримуйтесь інструкцій у відповідних старих релізах.
 
 ## Оновлення
 
@@ -50,41 +49,29 @@ Homebrew 6.0 не завантажує сторонні тапи, поки ви 
 
 ```bash
 brew trust denzam/systemeq
-brew upgrade --cask systemeq   # або: brew install --cask systemeq
+brew upgrade --cask systemeq   # або: brew install --cask denzam/systemeq/systemeq
 ```
 
 У Homebrew 5 і старіших команди `trust` не існує — пропустіть її.
 
 ### Після оновлення застосунок знову просить доступ до мікрофона
 
-Так і має бути. SystemEQ підписаний ad-hoc, тому підпис змінюється при кожній
-збірці і macOS вважає оновлення новим застосунком. Видайте дозвіл ще раз у
-**Системних налаштуваннях → Конфіденційність і безпека → Мікрофон**.
+Перший дозвіл на аудіо потрібен і підписаному, нотаризованому застосунку.
+Ad-hoc збірка або зміна ідентичності підпису можуть спричинити повторний запит;
+сумісні підписи Developer ID дозволяють macOS розпізнавати оновлення як той самий застосунок.
+Див. [пояснення Apple](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements).
 
 ## Вимоги
 
 - macOS 13 (Ventura) або новіша
 - Apple Silicon або Intel Mac
-- [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) (безкоштовний віртуальний аудіодрайвер, встановлюється через вбудований Setup Assistant)
+- Аудіобекенд: на macOS 14.4+ SystemEQ автоматично захоплює системний звук через Native Process Tap; [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) потрібен лише на macOS 13–14.3 або як резервний/ручний backend (встановлюється через вбудований Setup Assistant).
 
-## Для мейнтейнерів — оновлення cask після нового релізу
+## Для розробників і мейнтейнерів
 
-1. Дочекайся, поки GitHub Action релізу опублікує `SystemEQ-v<версія>.dmg`.
-2. Порахуй SHA-256 опублікованого DMG:
-   ```bash
-   curl -sL https://github.com/denzam/SystemEQ-for-Mac/releases/download/v<версія>/SystemEQ-v<версія>.dmg | shasum -a 256
-   ```
-3. У `Casks/systemeq.rb` онови `version` і заміни `sha256`.
-4. Commit і push:
-   ```bash
-   git commit -am "Bump SystemEQ to v<версія>"
-   git push
-   ```
-5. Перевір локально:
-   ```bash
-   brew update
-   brew info --cask denzam/systemeq/systemeq
-   ```
+Оновлення Cask повністю автоматизоване: релізний workflow в [основному репозиторії](https://github.com/denzam/SystemEQ-for-Mac) автоматично оновлює `Casks/systemeq.rb` з новою версією та SHA-256 після кожної публікації релізу.
+
+Ручне редагування `Casks/systemeq.rb` потрібне лише у разі зміни метаданих, залежностей або структури каска.
 
 ## Ліцензія
 

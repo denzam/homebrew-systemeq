@@ -7,9 +7,8 @@ System-wide parametric equalizer for macOS 13+ — [main repository](https://git
 ## Installation
 
 ```bash
-brew tap denzam/systemeq
 brew trust denzam/systemeq
-brew install --cask systemeq
+brew install --cask denzam/systemeq/systemeq
 ```
 
 Since Homebrew 6.0, third-party taps must be trusted explicitly before Homebrew
@@ -18,10 +17,10 @@ will load them — without `brew trust` the install fails with
 your behalf, so it is a one-time command on each Mac. On Homebrew 5 and older the
 command does not exist; skip it there.
 
-The cask automatically removes the macOS quarantine attribute on install, so the
-app launches without any Gatekeeper warning (SystemEQ is ad-hoc signed, not
-notarized with an Apple Developer ID — see the [main README](https://github.com/denzam/SystemEQ-for-Mac#installation)
-for the rationale).
+Starting with v1.4.6, official releases contain a Developer ID signed,
+Apple-notarized app; the DMG is also signed and notarized. Open the app normally
+without removing quarantine. Releases through v1.4.4 use ad-hoc signing; follow
+the installation instructions in those older releases.
 
 ## Update
 
@@ -51,41 +50,29 @@ upgrade as usual:
 
 ```bash
 brew trust denzam/systemeq
-brew upgrade --cask systemeq   # or: brew install --cask systemeq
+brew upgrade --cask systemeq   # or: brew install --cask denzam/systemeq/systemeq
 ```
 
 On Homebrew 5 and older the `trust` command does not exist — skip it.
 
 ### The app asks for microphone access again after an update
 
-Expected. SystemEQ is ad-hoc signed, so its signature changes with every build
-and macOS treats each update as a new app. Grant it again in
-**System Settings → Privacy & Security → Microphone**.
+A first audio permission request is required even for a signed, notarized app.
+Ad-hoc builds or a change of signing identity can cause another request; compatible
+Developer ID signatures allow macOS to recognize updates as the same app.
+See [Apple’s code identity explanation](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements).
 
 ## Requirements
 
 - macOS 13 (Ventura) or later
 - Apple Silicon or Intel Mac
-- [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) (free virtual audio driver, installed via the in-app Setup Assistant)
+- Audio Backend: on macOS 14.4+, SystemEQ automatically captures system audio via Native Process Tap; [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) is only required on macOS 13–14.3 or as a manual fallback backend (installable via the in-app Setup Assistant).
 
-## For maintainers — updating the cask after a new release
+## For maintainers
 
-1. Wait for the GitHub release workflow to publish `SystemEQ-v<version>.dmg`.
-2. Compute the SHA-256 of the published DMG:
-   ```bash
-   curl -sL https://github.com/denzam/SystemEQ-for-Mac/releases/download/v<version>/SystemEQ-v<version>.dmg | shasum -a 256
-   ```
-3. In `Casks/systemeq.rb` bump `version` and replace `sha256`.
-4. Commit and push:
-   ```bash
-   git commit -am "Bump SystemEQ to v<version>"
-   git push
-   ```
-5. Verify locally:
-   ```bash
-   brew update
-   brew info --cask denzam/systemeq/systemeq
-   ```
+Cask updates are fully automated: the release workflow in the [main repository](https://github.com/denzam/SystemEQ-for-Mac) automatically updates `Casks/systemeq.rb` with the new version and DMG SHA-256 upon every published release.
+
+Manual editing of `Casks/systemeq.rb` is only necessary when changing cask metadata, dependencies, or structural stanzas.
 
 ## License
 

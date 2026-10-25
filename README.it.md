@@ -7,9 +7,8 @@ Equalizzatore parametrico a livello di sistema per macOS 13+ — [repository pri
 ## Installazione
 
 ```bash
-brew tap denzam/systemeq
 brew trust denzam/systemeq
-brew install --cask systemeq
+brew install --cask denzam/systemeq/systemeq
 ```
 
 Da Homebrew 6.0 i tap di terze parti devono essere resi attendibili in modo
@@ -18,10 +17,10 @@ from untrusted tap`. Il proprietario del tap non può farlo al posto tuo, quindi
 è un comando da eseguire una volta per Mac. Su Homebrew 5 e precedenti il
 comando non esiste: saltalo.
 
-Il Cask rimuove automaticamente l'attributo di quarantena di macOS durante
-l'installazione, così l'app si avvia senza alcun avviso di Gatekeeper
-(SystemEQ è firmato ad-hoc, non notarizzato con un Apple Developer ID — la
-motivazione è spiegata nel [README principale](https://github.com/denzam/SystemEQ-for-Mac/blob/main/README.it.md#installazione)).
+A partire dalla v1.4.6, le versioni ufficiali contengono un’app firmata Developer ID
+e notarizzata da Apple; anche il DMG è firmato e notarizzato. Apri normalmente
+l’app senza rimuovere la quarantena. Le versioni fino alla v1.4.4 inclusa usano
+firme ad-hoc: per queste segui le istruzioni nelle relative note di rilascio.
 
 ## Aggiornamento
 
@@ -51,41 +50,29 @@ comando una volta per Mac, poi installa o aggiorna come sempre:
 
 ```bash
 brew trust denzam/systemeq
-brew upgrade --cask systemeq   # oppure: brew install --cask systemeq
+brew upgrade --cask systemeq   # oppure: brew install --cask denzam/systemeq/systemeq
 ```
 
 Su Homebrew 5 e precedenti il comando `trust` non esiste: saltalo.
 
 ### Dopo un aggiornamento l'app chiede di nuovo l'accesso al microfono
 
-È normale. SystemEQ è firmata ad-hoc, quindi la firma cambia a ogni build e macOS
-considera ogni aggiornamento come una nuova app. Concedi di nuovo il permesso in
-**Impostazioni di Sistema → Privacy e sicurezza → Microfono**.
+Il primo permesso audio è necessario anche per un’app firmata e notarizzata.
+Una build ad-hoc o una diversa identità di firma possono causare una nuova richiesta;
+firme Developer ID compatibili permettono a macOS di riconoscere gli aggiornamenti.
+Vedi la [spiegazione Apple](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements).
 
 ## Requisiti
 
 - macOS 13 (Ventura) o successivo
 - Apple Silicon o Mac Intel
-- [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) (driver audio virtuale gratuito, installabile dal Setup Assistant integrato nell'app)
+- Backend audio: su macOS 14.4+, SystemEQ acquisisce automaticamente l'audio di sistema tramite Native Process Tap; [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) è richiesto solo su macOS 13–14.3 o come backend manuale/fallback (installabile tramite il Setup Assistant integrato).
 
-## Per i manutentori — aggiornare il cask dopo una nuova release
+## Per i manutentori
 
-1. Aspetta che la GitHub Action di release pubblichi `SystemEQ-v<versione>.dmg`.
-2. Calcola lo SHA-256 del DMG pubblicato:
-   ```bash
-   curl -sL https://github.com/denzam/SystemEQ-for-Mac/releases/download/v<versione>/SystemEQ-v<versione>.dmg | shasum -a 256
-   ```
-3. In `Casks/systemeq.rb` aggiorna `version` e sostituisci `sha256`.
-4. Commit e push:
-   ```bash
-   git commit -am "Bump SystemEQ to v<versione>"
-   git push
-   ```
-5. Verifica localmente:
-   ```bash
-   brew update
-   brew info --cask denzam/systemeq/systemeq
-   ```
+L'aggiornamento del Cask è completamente automatizzato: il workflow di release nel [repository principale](https://github.com/denzam/SystemEQ-for-Mac) aggiorna automaticamente `Casks/systemeq.rb` con la nuova versione e lo SHA-256 del DMG a ogni pubblicazione di release.
+
+La modifica manuale di `Casks/systemeq.rb` è necessaria solo in caso di modifiche a metadati, dipendenze o struttura del Cask.
 
 ## Licenza
 
