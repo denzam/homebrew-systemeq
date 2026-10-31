@@ -1,6 +1,6 @@
 cask "systemeq" do
-  version "1.4.7"
-  sha256 "caae9c90ba81b918a00dbff971282fb9d76a1cef177a42bfb9b8e4e5b96c265e"
+  version "1.4.8"
+  sha256 "f1942c7e2a16777f4a898ad07a0c0a3dd2fb5f5bf9ef401e8eb2fdb753bf29ea"
 
   url "https://github.com/denzam/SystemEQ-for-Mac/releases/download/v#{version}/SystemEQ-v#{version}.dmg"
   name "SystemEQ for Mac"
