@@ -1,8 +1,8 @@
 cask "systemeq" do
-  version "1.4.8"
-  sha256 "f1942c7e2a16777f4a898ad07a0c0a3dd2fb5f5bf9ef401e8eb2fdb753bf29ea"
+  version "1.4.9"
+  sha256 "15baee69e3bdd6e6c14f4bd275ec30385ec6d48c9b8d06ecc328fa5f2f5f306b"
 
-  url "https://github.com/denzam/SystemEQ-for-Mac/releases/download/v#{version}/SystemEQ-v#{version}.dmg"
+  url "https://github.com/denzam/SystemEQ-for-Mac/releases/download/v#{version}/SystemEQ-v#{version}-homebrew.dmg"
   name "SystemEQ for Mac"
   desc "System-wide equalizer with AutoEQ support"
   homepage "https://github.com/denzam/SystemEQ-for-Mac"
